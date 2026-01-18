@@ -1,0 +1,30 @@
+<div *ngIf="show"
+  class="flex items-center justify-center"
+  [ngClass]="{
+    'fixed inset-0 z-[90] bg-white/80 backdrop-blur-sm': fullscreen
+  }">
+  
+  <div class="flex flex-col items-center gap-4">
+    <!-- Loader -->
+    <div class="relative">
+      <!-- Glow Effect -->
+      <div class="absolute inset-0 bg-gradient-gold rounded-2xl blur-xl opacity-40 animate-pulse"></div>
+      
+      <!-- Spinner -->
+      <div class="relative rounded-2xl bg-gradient-gold flex items-center justify-center shadow-gold"
+        [ngClass]="sizeClass === 'w-6 h-6' ? 'w-12 h-12' : sizeClass === 'w-12 h-12' ? 'w-20 h-20' : 'w-16 h-16'">
+        <i class="fas fa-circle-notch text-slate-900 animate-spin"
+          [ngClass]="{
+            'text-lg': size === 'sm',
+            'text-2xl': size === 'md',
+            'text-3xl': size === 'lg'
+          }"></i>
+      </div>
+    </div>
+    
+    <!-- Message -->
+    <p *ngIf="message && fullscreen" class="text-slate-600 font-medium text-sm animate-pulse">
+      {{ message }}
+    </p>
+  </div>
+</div>

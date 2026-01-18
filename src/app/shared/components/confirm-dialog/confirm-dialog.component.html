@@ -1,0 +1,44 @@
+<div *ngIf="show" 
+  class="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-fade-in">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" (click)="onCancel()"></div>
+  
+  <!-- Dialog -->
+  <div class="relative glass-card-solid p-6 max-w-sm w-full animate-scale-in">
+    <!-- Icon -->
+    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center"
+      [ngClass]="{
+        'bg-blue-100': type === 'info',
+        'bg-amber-100': type === 'warning',
+        'bg-red-100': type === 'danger'
+      }">
+      <i class="fas text-2xl"
+        [ngClass]="{
+          'fa-info-circle text-blue-600': type === 'info',
+          'fa-exclamation-triangle text-amber-600': type === 'warning',
+          'fa-trash-alt text-red-600': type === 'danger'
+        }"></i>
+    </div>
+    
+    <!-- Content -->
+    <h3 class="text-slate-900 font-bold text-xl text-center mb-2">{{ title }}</h3>
+    <p class="text-slate-500 text-center mb-6">{{ message }}</p>
+    
+    <!-- Actions -->
+    <div class="flex gap-3">
+      <button (click)="onCancel()" 
+        class="flex-1 py-3 px-4 bg-slate-100 text-slate-700 font-semibold rounded-xl hover:bg-slate-200 transition-colors">
+        {{ cancelText }}
+      </button>
+      <button (click)="onConfirm()" 
+        class="flex-1 py-3 px-4 font-semibold rounded-xl text-white transition-all"
+        [ngClass]="{
+          'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700': type === 'info',
+          'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700': type === 'warning',
+          'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700': type === 'danger'
+        }">
+        {{ confirmText }}
+      </button>
+    </div>
+  </div>
+</div>

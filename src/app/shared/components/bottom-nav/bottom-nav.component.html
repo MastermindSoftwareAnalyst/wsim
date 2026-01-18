@@ -1,0 +1,38 @@
+<nav class="fixed bottom-0 left-0 right-0 z-50 safe-bottom">
+  <div class="mx-3 sm:mx-4 mb-3 sm:mb-4">
+    <div class="glass-card-solid p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl shadow-xl border border-white/50 dark:border-slate-700/50">
+      <div class="flex items-center justify-around">
+        <button 
+          *ngFor="let item of navItems"
+          (click)="navigate(item.path)"
+          [class.active]="isActive(item)"
+          class="nav-item flex-1 max-w-[72px] sm:max-w-[80px] group py-1 sm:py-2">
+          <div class="relative">
+            <div *ngIf="isActive(item)" 
+              class="absolute inset-0 bg-gradient-gold rounded-xl sm:rounded-2xl blur-xl opacity-40 scale-150 animate-pulse-slow"></div>
+            
+            <div class="relative w-11 h-11 sm:w-14 sm:h-14 mx-auto rounded-xl sm:rounded-2xl flex items-center justify-center transition-all duration-300"
+              [ngClass]="{
+                'bg-gradient-gold shadow-gold scale-105 sm:scale-110': isActive(item),
+                'bg-slate-100/80 dark:bg-slate-700/80 group-hover:bg-slate-200/80 dark:group-hover:bg-slate-600/80': !isActive(item)
+              }">
+              <i class="fas fa-{{item.icon}} transition-all duration-300 text-base sm:text-lg"
+                [ngClass]="{
+                  'text-slate-900': isActive(item),
+                  'text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300': !isActive(item)
+                }"></i>
+            </div>
+          </div>
+
+          <span class="text-[10px] sm:text-xs mt-1 sm:mt-1.5 font-semibold transition-all duration-300 truncate block"
+            [ngClass]="{
+              'text-gold-700 dark:text-gold-400': isActive(item),
+              'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-400': !isActive(item)
+            }">
+            {{ item.label }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
