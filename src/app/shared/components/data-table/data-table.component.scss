@@ -1,0 +1,26 @@
+.data-table-container {
+  @apply w-full;
+
+  table {
+    @apply border-collapse;
+  }
+
+  // Custom scrollbar
+  .overflow-x-auto {
+    &::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      @apply bg-gray-100 dark:bg-gray-800;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      @apply bg-gray-400 dark:bg-gray-600 rounded;
+
+      &:hover {
+        @apply bg-gray-500 dark:bg-gray-500;
+      }
+    }
+  }
+}

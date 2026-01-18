@@ -1,0 +1,212 @@
+<div class="data-table-container">
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading" class="animate-pulse">
+    <div class="h-12 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+    <div class="space-y-3">
+      <div class="h-16 bg-gray-200 dark:bg-gray-700 rounded" *ngFor="let i of [1,2,3,4,5]"></div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!loading" class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+      <!-- Table Header -->
+      <thead class="bg-gray-50 dark:bg-gray-800">
+        <tr>
+          <!-- Select All Checkbox -->
+          <th *ngIf="selectable" class="px-6 py-3 w-12">
+            <input
+              type="checkbox"
+              [checked]="allSelected"
+              (change)="onSelectAll()"
+              class="rounded border-gray-300 text-gold-500 focus:ring-gold-500"
+            />
+          </th>
+
+          <!-- Column Headers -->
+          <th
+            *ngFor="let column of columns"
+            [class.cursor-pointer]="column.sortable"
+            [class.hover:bg-gray-100]="column.sortable"
+            [class.dark:hover:bg-gray-700]="column.sortable"
+            (click)="onColumnClick(column)"
+            class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+            [style.width]="column.width"
+            [class.text-left]="column.align === 'left' || !column.align"
+            [class.text-center]="column.align === 'center'"
+            [class.text-right]="column.align === 'right'"
+          >
+            <div class="flex items-center gap-2">
+              <span>{{ column.header }}</span>
+
+              <!-- Sort Icons -->
+              <span *ngIf="column.sortable" class="flex flex-col">
+                <i
+                  class="fas fa-chevron-up text-xs"
+                  [class.text-gold-500]="currentSort?.column === column.field && currentSort?.direction === 'asc'"
+                ></i>
+                <i
+                  class="fas fa-chevron-down text-xs -mt-1"
+                  [class.text-gold-500]="currentSort?.column === column.field && currentSort?.direction === 'desc'"
+                ></i>
+              </span>
+            </div>
+          </th>
+
+          <!-- Actions Column -->
+          <th *ngIf="actions.length > 0" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            Actions
+          </th>
+        </tr>
+      </thead>
+
+      <!-- Table Body -->
+      <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+        <!-- Empty State -->
+        <tr *ngIf="data.length === 0">
+          <td [attr.colspan]="columns.length + (selectable ? 1 : 0) + (actions.length > 0 ? 1 : 0)" class="px-6 py-12 text-center">
+            <app-empty-state [message]="emptyMessage"></app-empty-state>
+          </td>
+        </tr>
+
+        <!-- Data Rows -->
+        <tr
+          *ngFor="let row of data"
+          (click)="onRowClick(row)"
+          class="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors"
+          [class.bg-gold-50]="isRowSelected(row)"
+          [class.dark:bg-gold-900/20]="isRowSelected(row)"
+        >
+          <!-- Select Checkbox -->
+          <td *ngIf="selectable" class="px-6 py-4 whitespace-nowrap" (click)="$event.stopPropagation()">
+            <input
+              type="checkbox"
+              [checked]="isRowSelected(row)"
+              (change)="onRowSelect(row)"
+              class="rounded border-gray-300 text-gold-500 focus:ring-gold-500"
+            />
+          </td>
+
+          <!-- Data Cells -->
+          <td
+            *ngFor="let column of columns"
+            class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100"
+            [class.text-left]="column.align === 'left' || !column.align"
+            [class.text-center]="column.align === 'center'"
+            [class.text-right]="column.align === 'right'"
+          >
+            <!-- Text Type -->
+            <span *ngIf="!column.type || column.type === 'text'">
+              {{ column.format ? column.format(getCellValue(row, column.field)) : getCellValue(row, column.field) }}
+            </span>
+
+            <!-- Number Type -->
+            <span *ngIf="column.type === 'number'" class="font-mono">
+              {{ column.format ? column.format(getCellValue(row, column.field)) : getCellValue(row, column.field) }}
+            </span>
+
+            <!-- Date Type -->
+            <span *ngIf="column.type === 'date'">
+              {{ getCellValue(row, column.field) | date:'short' }}
+            </span>
+
+            <!-- Badge Type -->
+            <span
+              *ngIf="column.type === 'badge'"
+              class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+              [ngClass]="column.badgeClass ? column.badgeClass(getCellValue(row, column.field)) : 'bg-gray-100 text-gray-800'"
+            >
+              {{ column.format ? column.format(getCellValue(row, column.field)) : getCellValue(row, column.field) }}
+            </span>
+
+            <!-- Image Type -->
+            <img
+              *ngIf="column.type === 'image'"
+              [src]="getCellValue(row, column.field)"
+              [alt]="column.header"
+              class="h-10 w-10 rounded-full object-cover"
+            />
+          </td>
+
+          <!-- Actions Cell -->
+          <td *ngIf="actions.length > 0" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <div class="flex items-center justify-end gap-2">
+              <button
+                *ngFor="let action of actions"
+                *ngIf="shouldShowAction(action, row)"
+                (click)="onActionClick(action, row, $event)"
+                [disabled]="isActionDisabled(action, row)"
+                [title]="action.label"
+                [ngClass]="action.class || 'text-gold-600 hover:text-gold-900 dark:text-gold-400 dark:hover:text-gold-300'"
+                class="transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <i *ngIf="action.icon" [class]="action.icon"></i>
+                <span *ngIf="!action.icon">{{ action.label }}</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="pagination && !loading && data.length > 0" class="flex items-center justify-between px-6 py-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+    <!-- Results Info -->
+    <div class="text-sm text-gray-700 dark:text-gray-300">
+      Showing
+      <span class="font-medium">{{ (pagination.page - 1) * pagination.pageSize + 1 }}</span>
+      to
+      <span class="font-medium">{{ Math.min(pagination.page * pagination.pageSize, pagination.total) }}</span>
+      of
+      <span class="font-medium">{{ pagination.total }}</span>
+      results
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Page Size Selector -->
+      <select
+        *ngIf="pagination.pageSizeOptions && pagination.pageSizeOptions.length > 0"
+        [value]="pagination.pageSize"
+        (change)="onPageSizeChange(+$any($event.target).value)"
+        class="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 text-sm"
+      >
+        <option *ngFor="let size of pagination.pageSizeOptions" [value]="size">{{ size }} per page</option>
+      </select>
+
+      <!-- Page Numbers -->
+      <nav class="flex gap-1">
+        <!-- Previous Button -->
+        <button
+          (click)="onPageChange(pagination.page - 1)"
+          [disabled]="pagination.page === 1"
+          class="px-3 py-1 rounded border border-gray-300 dark:border-gray-600 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <!-- Page Numbers -->
+        <button
+          *ngFor="let page of getPageNumbers()"
+          (click)="onPageChange(page)"
+          [class.bg-gold-500]="page === pagination.page"
+          [class.text-white]="page === pagination.page"
+          [class.border-gold-500]="page === pagination.page"
+          class="px-3 py-1 rounded border border-gray-300 dark:border-gray-600 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        >
+          {{ page }}
+        </button>
+
+        <!-- Next Button -->
+        <button
+          (click)="onPageChange(pagination.page + 1)"
+          [disabled]="pagination.page === getTotalPages()"
+          class="px-3 py-1 rounded border border-gray-300 dark:border-gray-600 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </nav>
+    </div>
+  </div>
+</div>
